@@ -28,6 +28,7 @@ canvas{position:fixed;inset:0;width:100%;height:100%;z-index:1}
 .bl:after{content:"";position:absolute;left:50%;top:100%;width:2px;height:60px;background:#fff9}
 @keyframes up{to{transform:translate(var(--x),-135vh) rotate(8deg)}}
 .cf{position:absolute;top:-5vh;width:9px;height:14px;background:var(--c);animation:fall var(--d) linear infinite;animation-delay:var(--l);z-index:1}
+#bv{position:relative;z-index:3;margin-top:20px;width:min(64vw,300px);max-height:42vh;aspect-ratio:696/988;object-fit:cover;background:#0002;border:5px solid #fff;border-radius:18px;box-shadow:0 8px 18px #0004;cursor:pointer}
 @keyframes fall{to{transform:translateY(112vh) rotate(900deg)}}
 </style></head><body>
 <div id="cover" class="scr"><h1 class="t">Ellen,<br>today is yours!!</h1>
@@ -35,7 +36,7 @@ canvas{position:fixed;inset:0;width:100%;height:100%;z-index:1}
 <div class="tap">🌴 tap to open your card 🎈</div></div>
 <canvas id="c"></canvas>
 <div id="hud"><div id="cap"></div><div id="nav"><button class="b" id="bk">◀</button><div id="dots"></div><button id="nx">Next ▶</button></div></div>
-<div id="end" class="scr"><h1 class="t">Happy 32<sup>nd</sup> birthday Ellen!!!</h1><button id="re">↺ replay</button></div>
+<div id="end" class="scr"><h1 class="t">Happy 32<sup>nd</sup> birthday Ellen!!!</h1><button id="re">↺ replay</button><video id="bv" src="https://video-link-sharer.ncraparo.workers.dev/v/fa2ed0d3a5594fc4.mp4" playsinline webkit-playsinline preload="auto"></video></div>
 <script type="module">
 import*as T from'./three.module.min.js';
 const $=s=>document.querySelector(s),cl=(v,a,b)=>Math.min(b,Math.max(a,v));
@@ -119,12 +120,14 @@ function loop(){requestAnimationFrame(loop);anim(clk.getElapsedTime());if(idx>=0
 function size(){R.setSize(innerWidth,innerHeight);cam.aspect=innerWidth/innerHeight;cam.fov=cam.aspect<1?68:50;cam.updateProjectionMatrix()}addEventListener('resize',size);size();
 $('#dots').innerHTML='<i></i>'.repeat(5);
 function go(i){if(i<0)return;if(i>4)return finish();const first=idx<0;idx=i;$('#cap').textContent=caps[i];[...$('#dots').children].forEach((d,j)=>d.classList.toggle('on',j==i));$('#nx').textContent=i==4?'🎉 Finish':'Next ▶';anim(clk.getElapsedTime());if(first){cam.position.copy(gp).add(V(0,6,10));la.copy(gl)}}
-function finish(){$('#hud').style.opacity=0;$('#end').classList.add('show');const e=$('#end'),cs=['#ff5d8f','#ffd54a','#59c7e8','#8e6bff','#ff8a3d','#2ec27e'];
+function playVid(){const v=$('#bv');v.currentTime=0;v.muted=false;const p=v.play();if(p)p.catch(()=>{v.muted=true;v.play().catch(()=>{})})}
+$('#bv').onclick=e=>{e.stopPropagation();playVid()};
+function finish(){$('#hud').style.opacity=0;$('#end').classList.add('show');playVid();const e=$('#end'),cs=['#ff5d8f','#ffd54a','#59c7e8','#8e6bff','#ff8a3d','#2ec27e'];
 if(!e.dataset.b){e.dataset.b=1;for(let i=0;i<16;i++){const b=document.createElement('div');b.className='bl';b.style.cssText=`--s:${50+rn()*40}px;--c:${cs[i%6]};--d:${7+rn()*6}s;--l:${-rn()*10}s;--x:${(rn()-.5)*80}px;left:${rn()*95}%`;e.append(b)}
 for(let i=0;i<110;i++){const b=document.createElement('div');b.className='cf';b.style.cssText=`--c:${cs[i%6]};--d:${3+rn()*4}s;--l:${-rn()*6}s;left:${rn()*100}%`;e.append(b)}}}
 $('#cover').onclick=()=>{$('#cover').classList.add('flip');go(0);setTimeout(()=>$('#hud').style.opacity=1,500)};
 $('#nx').onclick=()=>go(idx+1);$('#bk').onclick=()=>go(idx-1);
-$('#re').onclick=()=>{$('#end').classList.remove('show');$('#cover').classList.remove('flip');$('#hud').style.opacity=0;idx=-1};
+$('#re').onclick=()=>{$('#bv').pause();$('#end').classList.remove('show');$('#cover').classList.remove('flip');$('#hud').style.opacity=0;idx=-1};
 let sx=0;addEventListener('pointerdown',e=>sx=e.clientX);addEventListener('pointerup',e=>{const d=e.clientX-sx;if(idx>=0&&!$('#end').classList.contains('show')&&Math.abs(d)>60)go(idx+(d<0?1:-1))});
 addEventListener('keydown',e=>{if(idx>=0){if(e.key=='ArrowRight')go(idx+1);if(e.key=='ArrowLeft')go(idx-1)}else if(e.key=='Enter')$('#cover').click()});
 loop();
