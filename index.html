@@ -28,7 +28,8 @@ canvas{position:fixed;inset:0;width:100%;height:100%;z-index:1}
 .bl:after{content:"";position:absolute;left:50%;top:100%;width:2px;height:60px;background:#fff9}
 @keyframes up{to{transform:translate(var(--x),-135vh) rotate(8deg)}}
 .cf{position:absolute;top:-5vh;width:9px;height:14px;background:var(--c);animation:fall var(--d) linear infinite;animation-delay:var(--l);z-index:1}
-#bv{position:relative;z-index:3;margin-top:20px;width:min(64vw,300px);max-height:42vh;aspect-ratio:696/988;object-fit:cover;background:#0002;border:5px solid #fff;border-radius:18px;box-shadow:0 8px 18px #0004;cursor:pointer}
+#vw{position:relative;z-index:3;margin-top:20px}#vw #snd{display:none;position:absolute;left:50%;bottom:16px;transform:translateX(-50%);margin:0;white-space:nowrap;font:700 16px Fredoka,system-ui;border:0;border-radius:30px;padding:9px 18px;background:#ff5d8f;color:#fff;box-shadow:0 4px 0 #b3365d;animation:p 1.4s infinite}#vw #snd.on{display:block}
+#bv{display:block;width:min(64vw,300px);max-height:42vh;aspect-ratio:696/988;object-fit:cover;background:#0002;border:5px solid #fff;border-radius:18px;box-shadow:0 8px 18px #0004;cursor:pointer}
 @keyframes fall{to{transform:translateY(112vh) rotate(900deg)}}
 </style></head><body>
 <div id="cover" class="scr"><h1 class="t">Ellen,<br>today is yours!!</h1>
@@ -36,7 +37,7 @@ canvas{position:fixed;inset:0;width:100%;height:100%;z-index:1}
 <div class="tap">🌴 tap to open your card 🎈</div></div>
 <canvas id="c"></canvas>
 <div id="hud"><div id="cap"></div><div id="nav"><button class="b" id="bk">◀</button><div id="dots"></div><button id="nx">Next ▶</button></div></div>
-<div id="end" class="scr"><h1 class="t">Happy 32<sup>nd</sup> birthday Ellen!!!</h1><button id="re">↺ replay</button><video id="bv" src="https://video-link-sharer.ncraparo.workers.dev/v/fa2ed0d3a5594fc4.mp4" playsinline webkit-playsinline preload="auto"></video></div>
+<div id="end" class="scr"><h1 class="t">Happy 32<sup>nd</sup> birthday Ellen!!!</h1><button id="re">↺ replay</button><div id="vw"><video id="bv" src="https://video-link-sharer.ncraparo.workers.dev/v/fa2ed0d3a5594fc4.mp4" playsinline webkit-playsinline preload="auto"></video><button id="snd">🔊 Tap for sound</button></div></div>
 <script type="module">
 import*as T from'./three.module.min.js';
 const $=s=>document.querySelector(s),cl=(v,a,b)=>Math.min(b,Math.max(a,v));
@@ -120,8 +121,14 @@ function loop(){requestAnimationFrame(loop);anim(clk.getElapsedTime());if(idx>=0
 function size(){R.setSize(innerWidth,innerHeight);cam.aspect=innerWidth/innerHeight;cam.fov=cam.aspect<1?68:50;cam.updateProjectionMatrix()}addEventListener('resize',size);size();
 $('#dots').innerHTML='<i></i>'.repeat(5);
 function go(i){if(i<0)return;if(i>4)return finish();const first=idx<0;idx=i;$('#cap').textContent=caps[i];[...$('#dots').children].forEach((d,j)=>d.classList.toggle('on',j==i));$('#nx').textContent=i==4?'🎉 Finish':'Next ▶';anim(clk.getElapsedTime());if(first){cam.position.copy(gp).add(V(0,6,10));la.copy(gl)}}
-function playVid(){const v=$('#bv');v.currentTime=0;v.muted=false;const p=v.play();if(p)p.catch(()=>{v.muted=true;v.play().catch(()=>{})})}
+let unlocked=false;
+function unlockVid(){if(unlocked)return;unlocked=true;const v=$('#bv');v.muted=false;v.volume=1;const p=v.play();if(p)p.catch(()=>{});v.pause();v.currentTime=0}
+addEventListener('touchend',unlockVid,{capture:true});addEventListener('click',unlockVid,{capture:true});addEventListener('keydown',unlockVid,{capture:true});
+function sndBtn(){$('#snd').classList.toggle('on',$('#bv').muted)}
+function playVid(){const v=$('#bv');v.currentTime=0;v.muted=false;v.volume=1;const p=v.play();if(p)p.then(sndBtn).catch(()=>{v.muted=true;v.play().catch(()=>{});sndBtn()});else sndBtn()}
 $('#bv').onclick=e=>{e.stopPropagation();playVid()};
+$('#snd').onclick=e=>{e.stopPropagation();playVid()};
+$('#bv').addEventListener('volumechange',sndBtn);
 function finish(){$('#hud').style.opacity=0;$('#end').classList.add('show');playVid();const e=$('#end'),cs=['#ff5d8f','#ffd54a','#59c7e8','#8e6bff','#ff8a3d','#2ec27e'];
 if(!e.dataset.b){e.dataset.b=1;for(let i=0;i<16;i++){const b=document.createElement('div');b.className='bl';b.style.cssText=`--s:${50+rn()*40}px;--c:${cs[i%6]};--d:${7+rn()*6}s;--l:${-rn()*10}s;--x:${(rn()-.5)*80}px;left:${rn()*95}%`;e.append(b)}
 for(let i=0;i<110;i++){const b=document.createElement('div');b.className='cf';b.style.cssText=`--c:${cs[i%6]};--d:${3+rn()*4}s;--l:${-rn()*6}s;left:${rn()*100}%`;e.append(b)}}}
